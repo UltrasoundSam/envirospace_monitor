@@ -5,6 +5,7 @@ using the enviroplus noise module.
 """
 
 import datetime as dt
+from dataclasses import dataclass
 
 import numpy as np
 import numpy.typing as npt
@@ -14,8 +15,16 @@ from envirospace_monitor.sensors.base import Sensor, SensorReading, SensorType
 
 # Default frequency range for noise measurement
 FREQ_LOW = 400
-FREQ_HIGH = 3_000
+FREQ_HIGH = 4_000
 
+@dataclass
+class BandPass:
+    t1stop: float
+    t1pass: float
+    t2pass: float
+    t2stop: float
+
+FREQ_POINTS = BandPass(FREQ_LOW, FREQ_LOW + 500, FREQ_HIGH - 500, FREQ_HIGH)
 
 class NoiseSensor(Sensor):
     """Sensor for reading noise level from a microphone.
@@ -99,3 +108,39 @@ class NoiseSensor(Sensor):
         #     print("Audio overflow detected")
 
         return np.squeeze(data)
+
+
+def hannfilter(filterpoints: BandPass, time: npt.NDArray[np.float32]) -> npt.NDArray[np.float32]:
+    """ Creates Hann-shouldered windowing function.
+
+    Creates a custom Hann-Shouldered window - flat value of 1 in centre, with
+    a raised cosine taper with definable start and stop points for each taper
+
+    Args:
+        filterpoitns (BandPass)
+            t1stop (float): Start of increasing taper
+            t1pass (float): End of increasing taper
+            t2pass (float): Start of decreasing taper
+            t2stop (float): End of decreasing taper
+        Time (np_f): Time array
+
+    Returns:
+        hann_window (np_f): Custom Hann window
+    """
+    # Calculate sampling frequency
+    sample_freq = 1/(time[2] - time[1])
+    t0 = time[0]
+
+    # Create array to hold hann window
+    hann_window = np.zeros(time.size)
+
+    # Creating the Transition points
+    k1stop = int((filterpoints.t1stop - t0) * sample_freq)
+    k1pass = int((filterpoints.t1pass - t0) * sample_freq)
+    k2stop = int((filterpoints.t2stop - t0) * sample_freq)
+    k2pass = int((filterpoints.t2pass - t0) * sample_freq)
+
+    hann_window[k1stop:k1pass] = 0.5*(1 - np.cos(np.pi*(np.arange(k1stop, k1pass) - k1stop)/(k1pass - k1stop)))
+    hann_window[k1pass:k2pass] = 1
+    hann_window[k2pass:k2stop] = 0.5*(1 + np.cos(np.pi*(np.arange(k2pass, k2stop) - k2pass)/(k2stop - k2pass)))
+    return hann_window
