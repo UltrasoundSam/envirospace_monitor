@@ -98,7 +98,7 @@ wheels = [
 
 [[package]]
 name = "envirospace-monitor"
-version = "0.4.2"
+version = "0.5.1"
 source = { editable = "." }
 dependencies = [
     { name = "ads1015" },
