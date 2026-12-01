@@ -1,11 +1,11 @@
-'''Sensor classes for the envirospace monitor.
+"""Sensor classes for the envirospace monitor.
 
 This package provides a hierarchy of sensor classes, including:
 - Abstract base class (Sensor)
 - Sensor reading dataclass (SensorReading)
 - Sensor type enum (SensorType)
 - Concrete sensor implementations (LightSensor, TemperatureSensor, etc.)
-'''
+"""
 
 from envirospace_monitor.sensors.base import Sensor, SensorReading, SensorType
 from envirospace_monitor.sensors.humidity import HumiditySensor
@@ -22,5 +22,5 @@ __all__ = [
     "Sensor",
     "SensorReading",
     "SensorType",
-    "TemperatureSensor"
+    "TemperatureSensor",
 ]

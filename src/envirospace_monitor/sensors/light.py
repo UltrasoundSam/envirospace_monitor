@@ -1,8 +1,8 @@
-'''Light sensor implementation using LTR559 hardware.
+"""Light sensor implementation using LTR559 hardware.
 
 Provides a LightSensor class that reads light intensity (lux) from an LTR559
 sensor device.
-'''
+"""
 
 import datetime as dt
 
@@ -30,7 +30,5 @@ class LightSensor(Sensor):
         """Read the current light intensity in lux."""
         lux = self._ltr559.get_lux()
         return SensorReading(
-            timestamp=dt.datetime.now(dt.UTC),
-            sensor_type=self.sensor_type,
-            value=lux
+            timestamp=dt.datetime.now(dt.UTC), sensor_type=self.sensor_type, value=lux
         )

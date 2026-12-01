@@ -16,7 +16,7 @@ from envirospace_monitor.sensors.light import LightSensor
 @pytest.fixture
 def mock_ltr559():
     """Fixture to mock the ltr559 module."""
-    with patch('envirospace_monitor.sensors.light.LTR559') as mock_ltr_class:
+    with patch("envirospace_monitor.sensors.light.LTR559") as mock_ltr_class:
         mock_sensor = MagicMock()
         mock_ltr_class.return_value = mock_sensor
         yield mock_ltr_class, mock_sensor
@@ -137,10 +137,10 @@ class TestLightSensorRead:
 
         result = reading.to_dict()
 
-        assert result['sensor_type'] == 'light'
-        assert result['value'] == 250.5
-        assert result['unit'] == 'Lux'
-        assert 'timestamp' in result
+        assert result["sensor_type"] == "light"
+        assert result["value"] == 250.5
+        assert result["unit"] == "Lux"
+        assert "timestamp" in result
 
 
 class TestLightSensorEdgeCases:
@@ -199,9 +199,9 @@ class TestLightSensorIntegration:
 
         str_repr = str(reading)
 
-        assert 'light' in str_repr.lower()
-        assert '300.0' in str_repr
-        assert 'Lux' in str_repr
+        assert "light" in str_repr.lower()
+        assert "300.0" in str_repr
+        assert "Lux" in str_repr
 
     def test_read_consistency(self, mock_ltr559):
         """Test that consecutive reads with same lux value are consistent."""

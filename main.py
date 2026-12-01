@@ -1,4 +1,4 @@
-'''Orchestrator for the data pipeline.'''
+"""Orchestrator for the data pipeline."""
 
 # Initially, I want to just be able to capture values
 import json
@@ -17,7 +17,7 @@ from envirospace_monitor.sensors import (
     TemperatureSensor,
 )
 
-DELAY = 60   # Delay between readings in seconds
+DELAY = 60  # Delay between readings in seconds
 
 # Get settings from .env
 SETTINGS = MQTTSettings.from_env()
@@ -37,13 +37,12 @@ sensor_collection = (
     light_sensor,
     temperature_sensor,
     pressure_sensor,
-    humidity_sensor
+    humidity_sensor,
 )
 
 # MQTT Client setup
 mqtt_client = mqtt.Client(
-    callback_api_version=mqtt.CallbackAPIVersion.VERSION2,
-    protocol=mqtt.MQTTv311
+    callback_api_version=mqtt.CallbackAPIVersion.VERSION2, protocol=mqtt.MQTTv311
 )
 mqtt_client.tls_set()  # Enable TLS for secure connection
 if SETTINGS.has_authentication:
@@ -59,7 +58,7 @@ try:
             topic = f"{SETTINGS.basetopic}/{reading.sensor_type.value}"
             payload = json.dumps(reading.to_dict())
             result = mqtt_client.publish(topic, payload)
-            if result.rc == mqtt.MQTT_ERR_SUCESS:
+            if result.rc == mqtt.MQTT_ERR_SUCCESS:
                 # Also print to console for local visibility
                 print(f"Published to {topic}: {payload}")
             else:

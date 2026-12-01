@@ -1,9 +1,9 @@
-'''Organises all of the config around MQTT, reading from .env
+"""Organises all of the config around MQTT, reading from .env
 file and sorting out the local saving if the MQTT publish
-fails.'''
+fails."""
+
 from __future__ import annotations
 
-import json
 import os
 from dataclasses import dataclass
 from datetime import datetime
@@ -39,6 +39,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 OFFLINE_DIR = PROJECT_ROOT / "offline_data"
 OFFLINE_DIR.mkdir(exist_ok=True)
 
+
 @dataclass(frozen=True)
 class MQTTSettings:
     broker: str
@@ -52,11 +53,11 @@ class MQTTSettings:
         load_dotenv()
 
         return cls(
-            broker = require_env("MQTT_BROKER"),
-            port = int(os.getenv("MQTT_PORT", "8883")),
-            basetopic = require_env("MQTT_BASE_TOPIC"),
-            username = require_env("MQTT_USERNAME"),
-            password = require_env("MQTT_PASSWORD")
+            broker=require_env("MQTT_BROKER"),
+            port=int(os.getenv("MQTT_PORT", "8883")),
+            basetopic=require_env("MQTT_BASE_TOPIC"),
+            username=require_env("MQTT_USERNAME"),
+            password=require_env("MQTT_PASSWORD"),
         )
 
     @property
@@ -65,10 +66,10 @@ class MQTTSettings:
 
 
 def save_failed_message(payload: str) -> None:
-    '''Save failed message to local disk for later
-    handling'''
+    """Save failed message to local disk for later
+    handling"""
     # Have file per day
     filename = OFFLINE_DIR / f"{datetime.now():%Y-%m-%d}.jsonl"
 
-    with open(filename, 'a') as fi:
+    with open(filename, "a") as fi:
         fi.write(payload + "\n")

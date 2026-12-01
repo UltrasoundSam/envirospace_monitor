@@ -1,16 +1,14 @@
-import sounddevice as sd
-import numpy as np
 import time
+
+import numpy as np
+import sounddevice as sd
 
 duration = 5
 sample_rate = 16_000
 
 with sd.InputStream(
-    device="adau7002",
-    samplerate=sample_rate,
-    channels=1,
-    dtype="float32") as stream:
-
+    device="adau7002", samplerate=sample_rate, channels=1, dtype="float32"
+) as stream:
     time.sleep(1)
 
     chunk1, overflowed = stream.read(int(duration * sample_rate))
