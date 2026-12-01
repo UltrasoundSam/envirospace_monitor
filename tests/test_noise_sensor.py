@@ -11,12 +11,12 @@ import numpy as np
 import pytest
 
 from envirospace_monitor.sensors.base import SensorReading, SensorType
-from envirospace_monitor.sensors.noise import FREQ_HIGH, FREQ_LOW, NoiseSensor
+from envirospace_monitor.sensors.noise import FREQ_POINTS, NoiseSensor, BandPass
 
 # Test constants
 DEFAULT_SAMPLE_RATE = 16_000
 DEFAULT_DURATION = 2.0
-DEFAULT_FREQ_RANGE = (FREQ_LOW, FREQ_HIGH)
+DEFAULT_FREQ_RANGE = FREQ_POINTS
 
 
 @pytest.fixture
@@ -137,7 +137,7 @@ class TestNoiseSensorRead:
     def test_read_freq_range_validation_nyquist(self, noise_sensor):
         """Test that read() validates frequency range against Nyquist frequency."""
         # Set an invalid frequency range (exceeds Nyquist)
-        noise_sensor.freq_range = (30_000, 40_000)
+        noise_sensor.freq_range = BandPass(30_000, 31_000, 39_000, 40_000)
 
         with pytest.raises(ValueError):
             noise_sensor.read()
@@ -146,7 +146,7 @@ class TestNoiseSensorRead:
         """Test that read() accepts frequency range at Nyquist limit."""
         # Set frequency range exactly at Nyquist limit
         nyquist = noise_sensor.sample_rate // 2
-        noise_sensor.freq_range = (100, nyquist)
+        noise_sensor.freq_range = BandPass(100, 200, nyquist-100, nyquist)
 
         # Mock _record to return data
         test_data = np.random.randn(int(DEFAULT_SAMPLE_RATE * DEFAULT_DURATION)).astype(
@@ -184,7 +184,7 @@ class TestNoiseSensorRead:
         original_range = noise_sensor.freq_range
 
         # Test 1: Only out-of-range frequencies should produce near-zero reading
-        noise_sensor.freq_range = (1000, 3000)
+        noise_sensor.freq_range = BandPass(1_000, 1_500, 3_900, 4_000)
         t = np.linspace(
             0,
             DEFAULT_DURATION,
@@ -305,7 +305,7 @@ class TestNoiseSensorEdgeCases:
 
     def test_freq_range_reversed(self, noise_sensor):
         """Test read() with reversed frequency range (high < low) raises ValueError."""
-        noise_sensor.freq_range = (3000, 400)  # Reversed
+        noise_sensor.freq_range = BandPass(4_000, 3_900, 500, 300)  # Reversed
 
         with pytest.raises(ValueError) as exc_info:
             noise_sensor.read()
@@ -315,7 +315,7 @@ class TestNoiseSensorEdgeCases:
     def test_same_freq_range_boundaries(self, noise_sensor):
         """Test read() with same low and high frequency."""
         # Single frequency point
-        noise_sensor.freq_range = (1000, 1000)
+        noise_sensor.freq_range = BandPass(1_000, 1_100, 1_100, 1_000)
 
         test_data = np.random.randn(int(DEFAULT_SAMPLE_RATE * DEFAULT_DURATION)).astype(
             np.float32
@@ -332,8 +332,9 @@ class TestNoiseSensorConstants:
 
     def test_freq_low_default(self):
         """Test that FREQ_LOW is set to expected value."""
-        assert FREQ_LOW == 400
+        assert FREQ_POINTS.t1stop == 400
 
     def test_freq_high_default(self):
         """Test that FREQ_HIGH is set to expected value."""
-        assert FREQ_HIGH == 3_000
+        assert FREQ_POINTS.t2stop == 4_000
+
