@@ -22,7 +22,7 @@ DEFAULT_FREQ_RANGE = (FREQ_LOW, FREQ_HIGH)
 @pytest.fixture
 def mock_sounddevice():
     """Fixture to mock the sounddevice module."""
-    with patch('envirospace_monitor.sensors.noise.sd') as mock_sd:
+    with patch("envirospace_monitor.sensors.noise.sd") as mock_sd:
         # Setup mock stream
         mock_stream = MagicMock()
         mock_sd.InputStream.return_value = mock_stream
@@ -36,7 +36,7 @@ def noise_sensor(mock_sounddevice):
     sensor = NoiseSensor(
         sample_rate=DEFAULT_SAMPLE_RATE,
         duration=DEFAULT_DURATION,
-        freq_range=DEFAULT_FREQ_RANGE
+        freq_range=DEFAULT_FREQ_RANGE,
     )
     yield sensor
     # Cleanup - ensure stream is closed
@@ -59,10 +59,10 @@ class TestNoiseSensorInit:
         # Verify stream was created with correct parameters
         mock_sd.InputStream.assert_called_once()
         call_kwargs = mock_sd.InputStream.call_args[1]
-        assert call_kwargs['device'] == 'adau7002'
-        assert call_kwargs['samplerate'] == DEFAULT_SAMPLE_RATE
-        assert call_kwargs['channels'] == 1
-        assert call_kwargs['dtype'] == 'float32'
+        assert call_kwargs["device"] == "adau7002"
+        assert call_kwargs["samplerate"] == DEFAULT_SAMPLE_RATE
+        assert call_kwargs["channels"] == 1
+        assert call_kwargs["dtype"] == "float32"
 
         # Verify stream was started
         mock_stream.start.assert_called_once()
@@ -78,9 +78,7 @@ class TestNoiseSensorInit:
         custom_range = (100, 5000)
 
         sensor = NoiseSensor(
-            sample_rate=custom_rate,
-            duration=custom_duration,
-            freq_range=custom_range
+            sample_rate=custom_rate, duration=custom_duration, freq_range=custom_range
         )
 
         assert sensor.sample_rate == custom_rate
@@ -89,7 +87,7 @@ class TestNoiseSensorInit:
 
         # Verify stream was created with custom sample rate
         call_kwargs = mock_sd.InputStream.call_args[1]
-        assert call_kwargs['samplerate'] == custom_rate
+        assert call_kwargs["samplerate"] == custom_rate
 
         sensor.close()
 
@@ -124,7 +122,9 @@ class TestNoiseSensorRead:
     def test_read_returns_sensor_reading(self, noise_sensor):
         """Test that read() returns a SensorReading object."""
         # Mock the _record method to return test data
-        test_data = np.random.randn(int(DEFAULT_SAMPLE_RATE * DEFAULT_DURATION)).astype(np.float32)
+        test_data = np.random.randn(int(DEFAULT_SAMPLE_RATE * DEFAULT_DURATION)).astype(
+            np.float32
+        )
         noise_sensor._record = MagicMock(return_value=test_data)
 
         reading = noise_sensor.read()
@@ -149,7 +149,9 @@ class TestNoiseSensorRead:
         noise_sensor.freq_range = (100, nyquist)
 
         # Mock _record to return data
-        test_data = np.random.randn(int(DEFAULT_SAMPLE_RATE * DEFAULT_DURATION)).astype(np.float32)
+        test_data = np.random.randn(int(DEFAULT_SAMPLE_RATE * DEFAULT_DURATION)).astype(
+            np.float32
+        )
         noise_sensor._record = MagicMock(return_value=test_data)
 
         # Should not raise
@@ -161,9 +163,12 @@ class TestNoiseSensorRead:
         # Create test data with known properties
         # Generate a sine wave at a known frequency within our range
         freq = 1000  # Hz, within default range (400, 3000)
-        t = np.linspace(0, DEFAULT_DURATION,
-                        int(DEFAULT_SAMPLE_RATE * DEFAULT_DURATION),
-                        endpoint=False)
+        t = np.linspace(
+            0,
+            DEFAULT_DURATION,
+            int(DEFAULT_SAMPLE_RATE * DEFAULT_DURATION),
+            endpoint=False,
+        )
         test_data = (0.5 * np.sin(2 * np.pi * freq * t)).astype(np.float32)
 
         noise_sensor._record = MagicMock(return_value=test_data)
@@ -180,30 +185,39 @@ class TestNoiseSensorRead:
 
         # Test 1: Only out-of-range frequencies should produce near-zero reading
         noise_sensor.freq_range = (1000, 3000)
-        t = np.linspace(0, DEFAULT_DURATION,
-                        int(DEFAULT_SAMPLE_RATE * DEFAULT_DURATION),
-                        endpoint=False)
+        t = np.linspace(
+            0,
+            DEFAULT_DURATION,
+            int(DEFAULT_SAMPLE_RATE * DEFAULT_DURATION),
+            endpoint=False,
+        )
 
         # Only low frequency (below 1000)
         low_freq = 50
         test_data_low = (0.5 * np.sin(2 * np.pi * low_freq * t)).astype(np.float32)
         noise_sensor._record = MagicMock(return_value=test_data_low)
         reading_low = noise_sensor.read()
-        assert reading_low.value < 50, "Low frequency outside range should be filtered out"
+        assert reading_low.value < 50, (
+            "Low frequency outside range should be filtered out"
+        )
 
         # Only high frequency (above 3000)
         high_freq = 10_000
         test_data_high = (0.5 * np.sin(2 * np.pi * high_freq * t)).astype(np.float32)
         noise_sensor._record = MagicMock(return_value=test_data_high)
         reading_high = noise_sensor.read()
-        assert reading_high.value < 50, "High frequency outside range should be filtered out"
+        assert reading_high.value < 50, (
+            "High frequency outside range should be filtered out"
+        )
 
         # Test 2: In-range frequency should produce positive reading
         in_range_freq = 2000
         test_data_in = (0.5 * np.sin(2 * np.pi * in_range_freq * t)).astype(np.float32)
         noise_sensor._record = MagicMock(return_value=test_data_in)
         reading_in = noise_sensor.read()
-        assert reading_in.value > reading_low.value, "In-range frequency should produce positive reading"
+        assert reading_in.value > reading_low.value, (
+            "In-range frequency should produce positive reading"
+        )
 
         # Restore original range
         noise_sensor.freq_range = original_range
@@ -212,7 +226,9 @@ class TestNoiseSensorRead:
 class TestNoiseSensorRecord:
     """Tests for NoiseSensor._record() method."""
 
-    def test_record_reads_correct_number_of_samples(self, noise_sensor, mock_sounddevice):
+    def test_record_reads_correct_number_of_samples(
+        self, noise_sensor, mock_sounddevice
+    ):
         """Test that _record() reads the correct number of samples."""
         _mock_sd, mock_stream = mock_sounddevice
 
@@ -265,7 +281,9 @@ class TestNoiseSensorEdgeCases:
     def test_read_with_empty_data(self, noise_sensor):
         """Test read() with empty/zero data."""
         # Return zeros
-        test_data = np.zeros(int(DEFAULT_SAMPLE_RATE * DEFAULT_DURATION), dtype=np.float32)
+        test_data = np.zeros(
+            int(DEFAULT_SAMPLE_RATE * DEFAULT_DURATION), dtype=np.float32
+        )
         noise_sensor._record = MagicMock(return_value=test_data)
 
         reading = noise_sensor.read()
@@ -276,7 +294,9 @@ class TestNoiseSensorEdgeCases:
     def test_read_with_all_negative_data(self, noise_sensor):
         """Test read() with all negative data (after DC offset removal)."""
         # Create negative data
-        test_data = -np.abs(np.random.randn(int(DEFAULT_SAMPLE_RATE * DEFAULT_DURATION))).astype(np.float32)
+        test_data = -np.abs(
+            np.random.randn(int(DEFAULT_SAMPLE_RATE * DEFAULT_DURATION))
+        ).astype(np.float32)
         noise_sensor._record = MagicMock(return_value=test_data)
 
         # After DC offset removal, magnitude should be positive
@@ -297,7 +317,9 @@ class TestNoiseSensorEdgeCases:
         # Single frequency point
         noise_sensor.freq_range = (1000, 1000)
 
-        test_data = np.random.randn(int(DEFAULT_SAMPLE_RATE * DEFAULT_DURATION)).astype(np.float32)
+        test_data = np.random.randn(int(DEFAULT_SAMPLE_RATE * DEFAULT_DURATION)).astype(
+            np.float32
+        )
         noise_sensor._record = MagicMock(return_value=test_data)
 
         # Should work - mask will select exactly that frequency bin

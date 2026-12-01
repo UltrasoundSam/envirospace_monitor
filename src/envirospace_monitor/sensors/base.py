@@ -1,8 +1,8 @@
-'''Base classes and types for the sensor system.
+"""Base classes and types for the sensor system.
 
 This module contains the foundational types and abstract base classes that
 all concrete sensor implementations build upon.
-'''
+"""
 
 import datetime as dt
 from abc import ABC, abstractmethod
@@ -21,6 +21,7 @@ class SensorType(Enum):
         LIGHT: Light intensity, unit: Lux
         NOISE: Sound level, unit: dB
     """
+
     TEMPERATURE = "temperature"
     HUMIDITY = "humidity"
     PRESSURE = "pressure"
@@ -38,6 +39,7 @@ class SensorReading:
         value: The numeric value of the reading.
         unit: The unit of measurement (auto-filled from sensor_type if None).
     """
+
     timestamp: dt.datetime
     sensor_type: SensorType
     value: float
@@ -48,7 +50,7 @@ class SensorReading:
         SensorType.HUMIDITY: "%",
         SensorType.PRESSURE: "hPa",
         SensorType.LIGHT: "Lux",
-        SensorType.NOISE: "dB"
+        SensorType.NOISE: "dB",
     }
 
     def __post_init__(self):
@@ -65,7 +67,7 @@ class SensorReading:
             "sensor_type": self.sensor_type.value,
             "value": float(self.value),
             "unit": self.unit,
-            "timestamp": self.timestamp.isoformat()
+            "timestamp": self.timestamp.isoformat(),
         }
 
 

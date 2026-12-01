@@ -1,8 +1,8 @@
-'''Temperature sensor implementation using BME280 hardware.
+"""Temperature sensor implementation using BME280 hardware.
 
 Provides a TemperatureSensor class that reads temperature from a BME280
 sensor device.
-'''
+"""
 
 import datetime as dt
 
@@ -17,6 +17,7 @@ class TemperatureSensor(Sensor):
     Args:
         sensor_obj: An initialized BME280 sensor instance.
     """
+
     def __init__(self, sensor_obj: BME280):
         super().__init__(SensorType.TEMPERATURE)
         self._sensor = sensor_obj
@@ -26,5 +27,5 @@ class TemperatureSensor(Sensor):
         return SensorReading(
             timestamp=dt.datetime.now(dt.UTC),
             sensor_type=self.sensor_type,
-            value=self._sensor.get_temperature()
+            value=self._sensor.get_temperature(),
         )

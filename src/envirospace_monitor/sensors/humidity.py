@@ -1,8 +1,8 @@
-'''Humidity sensor implementation using BME280 hardware.
+"""Humidity sensor implementation using BME280 hardware.
 
 Provides a HumiditySensor class that reads relative humidity from a BME280
 sensor device.
-'''
+"""
 
 import datetime as dt
 
@@ -17,6 +17,7 @@ class HumiditySensor(Sensor):
     Args:
         sensor_obj: An initialized BME280 sensor instance.
     """
+
     def __init__(self, sensor_obj: BME280):
         super().__init__(SensorType.HUMIDITY)
         self._sensor = sensor_obj
@@ -26,5 +27,5 @@ class HumiditySensor(Sensor):
         return SensorReading(
             timestamp=dt.datetime.now(dt.UTC),
             sensor_type=self.sensor_type,
-            value=self._sensor.get_humidity()
+            value=self._sensor.get_humidity(),
         )

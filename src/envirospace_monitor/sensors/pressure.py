@@ -1,8 +1,8 @@
-'''Pressure sensor implementation using BME280 hardware.
+"""Pressure sensor implementation using BME280 hardware.
 
 Provides a PressureSensor class that reads atmospheric pressure from a BME280
 sensor device.
-'''
+"""
 
 import datetime as dt
 
@@ -17,6 +17,7 @@ class PressureSensor(Sensor):
     Args:
         sensor_obj: An initialized BME280 sensor instance.
     """
+
     def __init__(self, sensor_obj: BME280):
         super().__init__(SensorType.PRESSURE)
         self._sensor = sensor_obj
@@ -26,5 +27,5 @@ class PressureSensor(Sensor):
         return SensorReading(
             timestamp=dt.datetime.now(dt.UTC),
             sensor_type=self.sensor_type,
-            value=self._sensor.get_pressure()
+            value=self._sensor.get_pressure(),
         )
