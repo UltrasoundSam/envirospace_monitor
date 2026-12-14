@@ -61,3 +61,6 @@ def main() -> None:
 
     mqtt_client.loop_stop()
     mqtt_client.disconnect()
+
+if __name__ == "__main__":
+    main()
