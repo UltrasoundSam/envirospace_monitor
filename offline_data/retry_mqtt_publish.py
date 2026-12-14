@@ -11,7 +11,7 @@ import paho.mqtt.client as mqtt
 
 from envirospace_monitor import MQTTSettings, save_failed_message
 
-DELAY = 30
+DELAY = 5
 
 def read_jsonl(filepath: str) -> Iterator[dict[str, Any]]:
     '''Lazily reads in the jsonl field, yielding each measurement
@@ -45,8 +45,7 @@ def main() -> None:
 
     # Iterate through each file
     for fi in replay_files:
-        count = 0
-        for record in read_jsonl(fi):
+        for count, record in enumerate(read_jsonl(fi)):
             # Publish to MQTT:
             topic = f"{SETTINGS.basetopic}/{record['sensor_type']}"
             payload = json.dumps(record)
@@ -59,8 +58,7 @@ def main() -> None:
                 # Save results to disk for later processing
                 save_failed_message(payload)
 
-            count += 1
-            if not count % 5:
+            if not (count + 1) % 5:
                 time.sleep(DELAY)
 
     mqtt_client.loop_stop()
