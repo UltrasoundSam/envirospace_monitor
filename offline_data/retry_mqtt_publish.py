@@ -3,6 +3,7 @@ unsuccessful attempts at publishing via MQTT
 '''
 import json
 import os
+import time
 from collections.abc import Iterator
 from typing import Any
 
@@ -55,6 +56,8 @@ def main() -> None:
             else:
                 # Save results to disk for later processing
                 save_failed_message(payload)
+
+            time.sleep(DELAY)
 
     mqtt_client.loop_stop()
     mqtt_client.disconnect()
