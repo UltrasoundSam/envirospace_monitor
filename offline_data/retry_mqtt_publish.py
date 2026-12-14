@@ -45,10 +45,12 @@ def main() -> None:
 
     # Iterate through each file
     for fi in replay_files:
+        count = 0
         for record in read_jsonl(fi):
             # Publish to MQTT:
             topic = f"{SETTINGS.basetopic}/{record['sensor_type']}"
             payload = json.dumps(record)
+            print(topic)
             result = mqtt_client.publish(topic, payload)
             if result.rc == mqtt.MQTT_ERR_SUCCESS:
                 # Also print to console for local visibility
@@ -57,7 +59,9 @@ def main() -> None:
                 # Save results to disk for later processing
                 save_failed_message(payload)
 
-            time.sleep(DELAY)
+            count += 1
+            if not count % 5:
+                time.sleep(DELAY)
 
     mqtt_client.loop_stop()
     mqtt_client.disconnect()
